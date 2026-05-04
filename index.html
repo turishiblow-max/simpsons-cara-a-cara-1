@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cara a Cara - Simpsons</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFD700">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cara a Cara">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍩</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Comic Neue',cursive;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);color:white;min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.screen{display:none;min-height:100vh;padding:20px;animation:fadeIn .4s ease}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* INTRO */
+.donut-spin{font-size:72px;animation:spin 3s infinite linear;margin:16px 0;display:block;text-align:center}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.main-title{font-family:'Bangers',cursive;font-size:66px;color:#FFD700;text-shadow:3px 3px 0 #FF0000,-2px -2px 0 #000;line-height:1;margin-bottom:8px;text-align:center}
+.simpsons-subtitle{font-family:'Bangers',cursive;font-size:38px;color:#0099FF;text-shadow:2px 2px 0 #000;margin-bottom:28px;text-align:center}
+.family-icons{display:flex;justify-content:center;gap:14px;margin:18px 0;font-size:36px}
+.family-icons span{animation:bounce 2s infinite}
+.family-icons span:nth-child(1){animation-delay:0s}
+.family-icons span:nth-child(2){animation-delay:.2s}
+.family-icons span:nth-child(3){animation-delay:.4s}
+.family-icons span:nth-child(4){animation-delay:.6s}
+.family-icons span:nth-child(5){animation-delay:.8s}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* BOTÕES */
+.btn{font-family:'Bangers',cursive;font-size:20px;padding:16px 44px;border:none;border-radius:50px;cursor:pointer;margin:8px;transition:all .2s;letter-spacing:2px;box-shadow:0 4px 16px rgba(0,0,0,.4);display:inline-block;text-align:center}
+.btn:active{transform:scale(.95)}
+.btn-yellow{background:linear-gradient(135deg,#FFD700,#FFB800);color:#000;font-size:26px;padding:18px 56px}
+.btn-green{background:linear-gradient(135deg,#00CC66,#00ff88);color:white}
+.btn-red{background:linear-gradient(135deg,#FF3333,#FF6600);color:white}
+.btn-blue{background:linear-gradient(135deg,#0099FF,#0066CC);color:white}
+.btn-white{background:transparent;color:white;border:2px solid white}
+
+/* MODE SELECT */
+.mode-cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:20px 0}
+.mode-card{background:#2d2d44;border-radius:16px;padding:24px 20px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all .3s;min-width:140px;max-width:160px}
+.mode-card:hover,.mode-card:active{border-color:#FFD700;transform:scale(1.05);background:#3d3d5c}
+.mode-icon{font-size:50px;display:block;margin-bottom:10px}
+.mode-label{font-family:'Bangers',cursive;font-size:20px;color:#FFD700}
+.mode-desc{font-size:12px;color:#ccc;margin-top:6px}
+
+/* INPUT */
+.nickname-input{width:100%;max-width:320px;padding:16px;font-size:20px;text-align:center;background:#2d2d44;border:3px solid #FFD700;border-radius:14px;color:white;font-family:'Comic Neue',cursive;font-weight:bold;margin:16px 0;outline:none}
+.nickname-input:focus{border-color:#0099FF;box-shadow:0 0 16px rgba(0,153,255,.3)}
+.quick-names{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.quick-btn{background:#3d3d5c;border:none;color:white;padding:8px 14px;border-radius:20px;cursor:pointer;font-size:14px;font-family:'Comic Neue',cursive;font-weight:bold;transition:all .2s}
+.quick-btn:active{background:#FFD700;color:#000}
+
+/* PASS SCREEN */
+.pass-emoji{font-size:80px;margin:20px 0;display:block;text-align:center}
+.pass-title{font-family:'Bangers',cursive;font-size:42px;color:#FFD700;text-shadow:2px 2px 0 #000;text-align:center}
+.pass-sub{font-size:22px;color:#ccc;margin:10px 0;text-align:center}
+.pass-hint{background:#2d2d44;padding:16px;border-radius:12px;margin:16px 0;font-size:16px;color:#0099FF;max-width:320px;text-align:center}
+
+/* GAME */
+.game-container{width:100%;max-width:500px}
+.game-header{display:flex;justify-content:space-between;align-items:center;background:#2d2d44;padding:12px;border-radius:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.player-info{text-align:center;flex:1}
+.player-label{font-size:11px;color:#FFD700;font-weight:bold;letter-spacing:2px}
+.player-name{font-family:'Bangers',cursive;font-size:20px;margin:4px 0}
+.player-emoji{font-size:32px}
+.turn-badge{background:#FF3333;color:white;padding:10px 12px;border-radius:18px;text-align:center;font-weight:bold;font-size:13px;min-width:74px;transition:all .3s}
+.board-section{background:#2d2d44;padding:14px;border-radius:14px;margin-bottom:12px}
+.board-title{display:flex;justify-content:space-between;margin-bottom:8px;font-family:'Bangers',cursive;color:#FFD700;font-size:18px}
+.character-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-height:280px;overflow-y:auto}
+.character-card{background:linear-gradient(135deg,#3d3d5c,#2d2d44);border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all .25s;position:relative}
+.character-card:active{transform:scale(.9)}
+.character-card.eliminated{opacity:.2;border-color:#FF0000;pointer-events:none}
+.character-card.eliminated::after{content:'✕';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:26px;color:#FF0000;font-weight:bold}
+.card-emoji{font-size:30px;display:block}
+.card-name{font-size:10px;margin-top:4px;font-weight:bold;line-height:1.2}
+.question-panel{background:#2d2d44;padding:14px;border-radius:14px}
+.question-title{font-family:'Bangers',cursive;color:#FFD700;font-size:20px;margin-bottom:10px}
+.question-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
+.question-btn{background:#0099FF;color:white;border:none;padding:12px 8px;border-radius:9px;font-family:'Comic Neue',cursive;font-size:14px;font-weight:bold;cursor:pointer;transition:all .2s}
+.question-btn:active{background:#0066CC;transform:scale(.95)}
+.question-btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.guess-button{width:100%;padding:14px;background:linear-gradient(135deg,#FF3333,#FF6600);color:white;border:none;border-radius:11px;font-family:'Bangers',cursive;font-size:22px;cursor:pointer;margin-top:7px;box-shadow:0 4px 12px rgba(255,51,51,.3)}
+.guess-button:active{transform:scale(.95)}
+.guess-button:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.surrender-btn{width:100%;padding:9px;background:transparent;color:#999;border:1px solid #444;border-radius:9px;margin-top:7px;cursor:pointer;font-size:13px}
+.surrender-btn:active{color:white;border-color:white}
+.guess-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:flex-end}
+.guess-overlay.open{display:flex}
+.guess-panel-inner{background:#2d2d44;padding:20px;border-radius:20px 20px 0 0;width:100%;animation:slideUp .35s ease;max-height:70vh;overflow-y:auto}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.guess-title{font-family:'Bangers',cursive;color:#FFD700;font-size:22px;margin-bottom:14px;text-align:center}
+.guess-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
+.guess-item{background:#3d3d5c;padding:14px;border-radius:11px;text-align:center;cursor:pointer;font-size:15px;font-weight:bold;transition:all .25s;border:2px solid transparent}
+.guess-item:active{background:#FFD700;color:black;border-color:#FFD700}
+.cancel-btn{width:100%;padding:11px;background:transparent;color:white;border:2px solid white;border-radius:11px;font-size:17px;font-family:'Bangers',cursive;cursor:pointer}
+.game-log{background:#1a1a2e;border:1px solid #3d3d5c;border-radius:10px;padding:10px;margin-top:10px;max-height:100px;overflow-y:auto;font-size:11px}
+.log-entry{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+
+/* GAME OVER */
+.gameover-emoji{font-size:90px;margin:20px 0;display:block;text-align:center}
+.gameover-title{font-family:'Bangers',cursive;font-size:50px;color:#FFD700;text-shadow:2px 2px 0 #000;text-align:center}
+.gameover-msg{font-size:20px;margin:16px;font-weight:bold;text-align:center;max-width:360px}
+.char-reveal{font-size:64px;margin:8px 0;display:block;text-align:center}
+.scores-bar{display:flex;gap:20px;justify-content:center;margin:10px 0}
+.score-badge{background:#2d2d44;border-radius:12px;padding:10px 24px;text-align:center}
+.score-name{font-size:14px;color:#ccc}
+.score-val{font-family:'Bangers',cursive;font-size:32px;color:#FFD700}
+
+/* RESPONSIVE */
+@media(max-width:400px){
+  .character-grid{grid-template-columns:repeat(3,1fr)}
+  .main-title{font-size:50px}
+  .simpsons-subtitle{font-size:30px}
+  .btn-yellow{font-size:22px;padding:16px 40px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== INTRO ===== -->
+<div id="introScreen" class="screen active">
+  <span class="donut-spin">🍩</span>
+  <h1 class="main-title">CARA A CARA</h1>
+  <div class="simpsons-subtitle">SIMPSONS</div>
+  <div class="family-icons">
+    <span>👨‍🦲</span><span>👩‍🦰</span><span>👦</span><span>👧</span><span>👶</span>
+  </div>
+  <div class="mode-cards">
+    <div class="mode-card" onclick="selectMode('2p')">
+      <span class="mode-icon">📱</span>
+      <div class="mode-label">2 JOGADORES</div>
+      <div class="mode-desc">Passa o celular!</div>
+    </div>
+    <div class="mode-card" onclick="selectMode('cpu')">
+      <span class="mode-icon">🤖</span>
+      <div class="mode-label">VS CPU</div>
+      <div class="mode-desc">Solo contra a IA</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NICKNAME P1 ===== -->
+<div id="p1Screen" class="screen">
+  <h2 style="font-family:'Bangers';font-size:36px;color:#FFD700;margin-bottom:6px">JOGADOR 1</h2>
+  <div style="font-size:16px;color:#ccc;margin-bottom:10px">Digite seu nome</div>
+  <input type="text" id="p1Input" class="nickname-input" placeholder="Seu nome..." maxlength="12" autocomplete="off">
+  <div class="quick-names">
+    <button class="quick-btn" onclick="setN('p1Input','Homer')">🍩 Homer</button>
+    <button class="quick-btn" onclick="setN('p1Input','Bart')">🛹 Bart</button>
+    <button class="quick-btn" onclick="setN('p1Input','Lisa')">🎷 Lisa</button>
+  </div>
+  <button class="btn btn-green" onclick="goP2orStart()">✅ PRÓXIMO</button>
+  <button class="btn btn-white" onclick="showScreen('introScreen')">← VOLTAR</button>
+</div>
+
+<!-- ===== NICKNAME P2 ===== -->
+<div id="p2Screen" class="screen">
+  <h2 style="font-family:'Bangers';font-size:36px;color:#FFD700;margin-bottom:6px">JOGADOR 2</h2>
+  <div style="font-size:16px;color:#ccc;margin-bottom:10px">Agora o outro jogador</div>
+  <input type="text" id="p2Input" class="nickname-input" placeholder="Seu nome..." maxlength="12" autocomplete="off">
+  <div class="quick-names">
+    <button class="quick-btn" onclick="setN('p2Input','Marge')">💙 Marge</button>
+    <button class="quick-btn" onclick="setN('p2Input','Ned')">🙏 Ned</button>
+    <button class="quick-btn" onclick="setN('p2Input','Moe')">🍺 Moe</button>
+  </div>
+  <button class="btn btn-green" onclick="startGame()">🎮 JOGAR!</button>
+  <button class="btn btn-white" onclick="showScreen('p1Screen')">← VOLTAR</button>
+</div>
+
+<!-- ===== PASS SCREEN ===== -->
+<div id="passScreen" class="screen">
+  <span class="pass-emoji" id="passEmoji">📱</span>
+  <div class="pass-title" id="passTitle">PASSE PARA</div>
+  <div class="pass-sub" id="passSub"></div>
+  <div class="pass-hint" id="passHint">Não mostre a tela para o outro jogador!</div>
+  <button class="btn btn-yellow" id="passBtn">👁️ VER MEU PERSONAGEM</button>
+</div>
+
+<!-- ===== REVEAL SCREEN ===== -->
+<div id="revealScreen" class="screen">
+  <div style="text-align:center">
+    <div style="font-family:'Bangers';font-size:28px;color:#ccc;margin-bottom:10px">SEU PERSONAGEM SECRETO É...</div>
+    <span id="revealEmoji" style="font-size:100px;display:block;margin:16px 0"></span>
+    <div id="revealName" style="font-family:'Bangers';font-size:44px;color:#FFD700;text-shadow:2px 2px 0 #000"></div>
+    <div style="margin:16px;font-size:15px;color:#ccc;max-width:300px">
+      🤫 Memorize! Não mostre para o outro jogador.
+    </div>
+    <button class="btn btn-yellow" id="revealOkBtn">✅ ENTENDIDO!</button>
+  </div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="gameScreen" class="screen">
+  <div class="game-container">
+    <div class="game-header">
+      <div class="player-info">
+        <div class="player-label">VOCÊ</div>
+        <div class="player-name" id="myName">---</div>
+        <div class="player-emoji" id="myEmoji">🤔</div>
+      </div>
+      <div class="turn-badge" id="turnBadge">⏳<br>AGUARDE</div>
+      <div class="player-info">
+        <div class="player-label">OPONENTE</div>
+        <div class="player-name" id="oppName">---</div>
+        <div class="player-emoji" id="oppEmoji">🤔</div>
+      </div>
+    </div>
+
+    <div class="board-section">
+      <div class="board-title">
+        <span>👥 PERSONAGENS</span>
+        <span id="remainCount">12 restantes</span>
+      </div>
+      <div class="character-grid" id="gameBoard"></div>
+    </div>
+
+    <div class="question-panel" id="questionPanel">
+      <div class="question-title">❓ FAÇA UMA PERGUNTA</div>
+      <div class="question-grid">
+        <button class="question-btn" onclick="askQ('male','É homem?')">👨 É homem?</button>
+        <button class="question-btn" onclick="askQ('bald','É careca?')">🧑‍🦲 É careca?</button>
+        <button class="question-btn" onclick="askQ('glasses','Usa óculos?')">👓 Usa óculos?</button>
+        <button class="question-btn" onclick="askQ('hat','Usa chapéu?')">🎩 Usa chapéu?</button>
+        <button class="question-btn" onclick="askQ('yellow','É amarelo?')">🟡 É amarelo?</button>
+        <button class="question-btn" onclick="askQ('adult','É adulto?')">🧑 É adulto?</button>
+        <button class="question-btn" onclick="askQ('beard','Tem bigode?')">🧔 Tem bigode?</button>
+        <button class="question-btn" onclick="askQ('family','Da família?')">🏠 Da família?</button>
+      </div>
+      <button class="guess-button" onclick="openGuess()">🎯 ADIVINHAR!</button>
+      <button class="surrender-btn" onclick="doSurrender()">🏳️ Desistir</button>
+    </div>
+
+    <div class="game-log" id="gameLog"></div>
+  </div>
+</div>
+
+<!-- ===== GUESS OVERLAY ===== -->
+<div class="guess-overlay" id="guessOverlay">
+  <div class="guess-panel-inner">
+    <div class="guess-title">🎯 QUEM É O PERSONAGEM?</div>
+    <div class="guess-grid" id="guessGrid"></div>
+    <button class="cancel-btn" onclick="closeGuess()">CANCELAR</button>
+  </div>
+</div>
+
+<!-- ===== GAME OVER ===== -->
+<div id="gameOverScreen" class="screen">
+  <span class="gameover-emoji" id="goEmoji">🏆</span>
+  <div class="gameover-title" id="goTitle">FIM DE JOGO!</div>
+  <span class="char-reveal" id="goChar"></span>
+  <div class="gameover-msg" id="goMsg"></div>
+  <div class="scores-bar" id="scoresBar"></div>
+  <button class="btn btn-green" onclick="rematch()">🔄 REVANCHE</button>
+  <button class="btn btn-white" onclick="showScreen('introScreen')">🏠 MENU</button>
+</div>
+
+<script>
+// ============================================================
+// CARA A CARA - SIMPSONS EDITION  (versão offline / GitHub Pages)
+// Multiplayer local (mesmo dispositivo) + modo CPU
+// ============================================================
+
+const CHARS = [
+  {id:1,  name:'Homer',   emoji:'🍩', traits:{male:true,  bald:true,  glasses:false, hat:false, yellow:true,  adult:true,  beard:false, family:true}},
+  {id:2,  name:'Marge',   emoji:'💙', traits:{male:false, bald:false, glasses:false, hat:false, yellow:true,  adult:true,  beard:false, family:true}},
+  {id:3,  name:'Bart',    emoji:'🛹', traits:{male:true,  bald:false, glasses:false, hat:false, yellow:true,  adult:false, beard:false, family:true}},
+  {id:4,  name:'Lisa',    emoji:'🎷', traits:{male:false, bald:false, glasses:false, hat:false, yellow:true,  adult:false, beard:false, family:true}},
+  {id:5,  name:'Maggie',  emoji:'🍼', traits:{male:false, bald:false, glasses:false, hat:false, yellow:true,  adult:false, beard:false, family:true}},
+  {id:6,  name:'Ned',     emoji:'🙏', traits:{male:true,  bald:false, glasses:true,  hat:false, yellow:true,  adult:true,  beard:true,  family:false}},
+  {id:7,  name:'Burns',   emoji:'💼', traits:{male:true,  bald:true,  glasses:false, hat:false, yellow:true,  adult:true,  beard:false, family:false}},
+  {id:8,  name:'Moe',     emoji:'🍺', traits:{male:true,  bald:false, glasses:false, hat:false, yellow:true,  adult:true,  beard:false, family:false}},
+  {id:9,  name:'Krusty',  emoji:'🤡', traits:{male:true,  bald:false, glasses:false, hat:false, yellow:false, adult:true,  beard:false, family:false}},
+  {id:10, name:'Apu',     emoji:'🏪', traits:{male:true,  bald:false, glasses:false, hat:false, yellow:true,  adult:true,  beard:false, family:false}},
+  {id:11, name:'Wiggum',  emoji:'👮', traits:{male:true,  bald:false, glasses:false, hat:true,  yellow:true,  adult:true,  beard:false, family:false}},
+  {id:12, name:'Milhouse',emoji:'🤓', traits:{male:true,  bald:false, glasses:true,  hat:false, yellow:true,  adult:false, beard:false, family:false}}
+];
+
+let mode = '2p';
+let p1 = {name:'', char:null, elim:new Set(), score:0};
+let p2 = {name:'', char:null, elim:new Set(), score:0};
+let activePlayer = 1;
+let pendingCallback = null;
+
+// ---- NAVEGAÇÃO ----
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ---- INTRO ----
+function selectMode(m) {
+  mode = m;
+  if (m === 'cpu') p2.name = 'Computador';
+  showScreen('p1Screen');
+}
+
+function setN(inputId, name) {
+  document.getElementById(inputId).value = name;
+}
+
+function goP2orStart() {
+  const n = document.getElementById('p1Input').value.trim();
+  if (!n || n.length < 2) { alert('Digite um nome com pelo menos 2 letras!'); return; }
+  p1.name = n;
+  if (mode === 'cpu') startGame();
+  else showScreen('p2Screen');
+}
+
+function startGame() {
+  if (mode === '2p') {
+    const n = document.getElementById('p2Input').value.trim();
+    if (!n || n.length < 2) { alert('Digite um nome com pelo menos 2 letras!'); return; }
+    p2.name = n;
+  }
+  dealCards();
+  activePlayer = 1;
+  if (mode === '2p') showPassForPlayer(1, false);
+  else showRevealFor(1, () => beginRound());
+}
+
+function rematch() {
+  dealCards();
+  activePlayer = 1;
+  if (mode === '2p') showPassForPlayer(1, false);
+  else showRevealFor(1, () => beginRound());
+}
+
+function dealCards() {
+  const shuffled = [...CHARS].sort(() => Math.random() - .5);
+  p1.char = shuffled[0];
+  p2.char = shuffled[1];
+  p1.elim = new Set();
+  p2.elim = new Set();
+}
+
+// ---- PASS SCREEN ----
+function showPassForPlayer(playerNum, isNextTurn) {
+  const name = playerNum === 1 ? p1.name : p2.name;
+  document.getElementById('passEmoji').textContent = isNextTurn ? '🔄' : '📱';
+  document.getElementById('passTitle').textContent = isNextTurn ? 'VEZ DE' : 'PASSE PARA';
+  document.getElementById('passSub').textContent = name.toUpperCase();
+  document.getElementById('passHint').textContent = isNextTurn
+    ? 'Passe o celular para ' + name
+    : 'Não mostre a tela para o outro jogador!';
+  document.getElementById('passBtn').textContent = '👁️ VER MEU PERSONAGEM';
+  document.getElementById('passBtn').onclick = () => showRevealFor(playerNum, () => beginRound());
+  showScreen('passScreen');
+}
+
+// ---- REVEAL SCREEN ----
+function showRevealFor(playerNum, callback) {
+  const p = playerNum === 1 ? p1 : p2;
+  document.getElementById('revealEmoji').textContent = p.char.emoji;
+  document.getElementById('revealName').textContent = p.char.name;
+  pendingCallback = callback;
+  showScreen('revealScreen');
+}
+
+document.getElementById('revealOkBtn').onclick = () => {
+  if (pendingCallback) pendingCallback();
+};
+
+// ---- GAME ----
+function beginRound() {
+  const cur = activePlayer === 1 ? p1 : p2;
+  const opp = activePlayer === 1 ? p2 : p1;
+
+  document.getElementById('myName').textContent = cur.name;
+  document.getElementById('myEmoji').textContent = cur.char.emoji;
+  document.getElementById('oppName').textContent = opp.name;
+  document.getElementById('oppEmoji').textContent = '🤔';
+
+  setTurnUI(true);
+  renderBoard(cur.elim);
+  clearLog();
+  showScreen('gameScreen');
+  if (mode === 'cpu') addLog('🤖 O computador está pronto!');
+}
+
+function renderBoard(elim) {
+  const board = document.getElementById('gameBoard');
+  board.innerHTML = '';
+  const rem = CHARS.filter(c => !elim.has(c.id));
+  document.getElementById('remainCount').textContent = rem.length + ' restantes';
+  CHARS.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'character-card' + (elim.has(c.id) ? ' eliminated' : '');
+    div.innerHTML = `<span class="card-emoji">${c.emoji}</span><span class="card-name">${c.name}</span>`;
+    if (!elim.has(c.id)) {
+      div.onclick = () => { elim.has(c.id) ? elim.delete(c.id) : elim.add(c.id); renderBoard(elim); };
+    }
+    board.appendChild(div);
+  });
+}
+
+function setTurnUI(myTurn) {
+  const badge = document.getElementById('turnBadge');
+  if (myTurn) {
+    badge.innerHTML = '🎯<br>SUA VEZ';
+    badge.style.background = '#00CC66';
+  } else {
+    badge.innerHTML = '🤖<br>CPU...';
+    badge.style.background = '#9933CC';
+  }
+  const qp = document.getElementById('questionPanel');
+  qp.style.opacity = myTurn ? '1' : '.5';
+  qp.style.pointerEvents = myTurn ? 'auto' : 'none';
+}
+
+function askQ(trait, text) {
+  const cur = activePlayer === 1 ? p1 : p2;
+  const opp = activePlayer === 1 ? p2 : p1;
+  const answer = opp.char.traits[trait] === true;
+  const ans = answer ? '✅ SIM' : '❌ NÃO';
+  addLog(`❓ "${text}" → ${ans}`);
+
+  // Auto-eliminate
+  CHARS.forEach(c => { if (c.traits[trait] !== answer) cur.elim.add(c.id); });
+  renderBoard(cur.elim);
+
+  if (mode === '2p') {
+    afterTurn2P();
+  } else {
+    setTurnUI(false);
+    setTimeout(() => cpuTurn(), 1100);
+  }
+}
+
+function afterTurn2P() {
+  const next = activePlayer === 1 ? 2 : 1;
+  activePlayer = next;
+  setTimeout(() => showPassForPlayer(next, true), 400);
+}
+
+// ---- CPU AI ----
+function cpuTurn() {
+  const remaining = CHARS.filter(c => !p2.elim.has(c.id));
+  if (remaining.length <= 1) {
+    const guess = remaining[0] || CHARS[0];
+    if (guess.name === p1.char.name) {
+      endGame('cpu_win', guess);
+    } else {
+      addLog('🤖 CPU tentou adivinhar... errou!');
+      setTurnUI(true);
+    }
+    return;
+  }
+
+  const TRAITS = ['male','bald','glasses','hat','yellow','adult','beard','family'];
+  // Pick trait that splits remaining closest to 50/50
+  let bestTrait = null, bestScore = Infinity;
+  TRAITS.forEach(t => {
+    const trueCount = remaining.filter(c => c.traits[t]).length;
+    const diff = Math.abs(trueCount - remaining.length / 2);
+    if (diff < bestScore && trueCount > 0 && trueCount < remaining.length) {
+      bestScore = diff;
+      bestTrait = t;
+    }
+  });
+
+  if (!bestTrait) {
+    // Guess randomly
+    const guess = remaining[Math.floor(Math.random() * remaining.length)];
+    if (guess.name === p1.char.name) {
+      endGame('cpu_win', guess);
+    } else {
+      addLog('🤖 CPU tentou ' + guess.name + '... errou!');
+      p2.elim.add(guess.id);
+      setTurnUI(true);
+    }
+    return;
+  }
+
+  const labels = {male:'É homem?',bald:'É careca?',glasses:'Usa óculos?',hat:'Usa chapéu?',yellow:'É amarelo?',adult:'É adulto?',beard:'Tem bigode?',family:'Da família?'};
+  const answer = p1.char.traits[bestTrait] === true;
+  const ans = answer ? '✅ SIM' : '❌ NÃO';
+  addLog(`🤖 CPU: "${labels[bestTrait]}" → ${ans}`);
+  CHARS.forEach(c => { if (c.traits[bestTrait] !== answer) p2.elim.add(c.id); });
+  setTurnUI(true);
+}
+
+// ---- GUESS ----
+function openGuess() {
+  const grid = document.getElementById('guessGrid');
+  grid.innerHTML = '';
+  CHARS.forEach(c => {
+    const item = document.createElement('div');
+    item.className = 'guess-item';
+    item.innerHTML = c.emoji + ' ' + c.name;
+    item.onclick = () => { closeGuess(); makeGuess(c.name); };
+    grid.appendChild(item);
+  });
+  document.getElementById('guessOverlay').classList.add('open');
+}
+function closeGuess() {
+  document.getElementById('guessOverlay').classList.remove('open');
+}
+
+function makeGuess(name) {
+  const opp = activePlayer === 1 ? p2 : p1;
+  if (name === opp.char.name) {
+    endGame('player_win', opp.char);
+  } else {
+    addLog(`❌ "${name}" — errou!`);
+    if (mode === '2p') afterTurn2P();
+    else { setTurnUI(false); setTimeout(() => cpuTurn(), 1100); }
+  }
+}
+
+function doSurrender() {
+  if (confirm('🏳️ Deseja mesmo desistir?')) {
+    const opp = activePlayer === 1 ? p2 : p1;
+    endGame('surrender', opp.char);
+  }
+}
+
+// ---- END GAME ----
+function endGame(reason, char) {
+  const cur = activePlayer === 1 ? p1 : p2;
+  const opp = activePlayer === 1 ? p2 : p1;
+
+  let emoji, title, msg;
+  if (reason === 'player_win') {
+    cur.score = (cur.score || 0) + 1;
+    emoji = '🏆'; title = 'VITÓRIA!';
+    msg = `${cur.name} adivinhou! Era ${char.name}!`;
+  } else if (reason === 'cpu_win') {
+    p2.score = (p2.score || 0) + 1;
+    emoji = '😢'; title = 'DERROTA!';
+    msg = `O computador adivinhou! Seu personagem era ${p1.char.name}!`;
+  } else {
+    opp.score = (opp.score || 0) + 1;
+    emoji = '😢'; title = 'VOCÊ DESISTIU!';
+    msg = `${opp.name} vence! O personagem era ${char.name}!`;
+  }
+
+  document.getElementById('goEmoji').textContent = emoji;
+  document.getElementById('goTitle').textContent = title;
+  document.getElementById('goChar').textContent = char.emoji;
+  document.getElementById('goMsg').textContent = msg;
+  document.getElementById('scoresBar').innerHTML =
+    `<div class="score-badge"><div class="score-name">${p1.name}</div><div class="score-val">${p1.score||0}</div></div>` +
+    `<div class="score-badge"><div class="score-name">${p2.name}</div><div class="score-val">${p2.score||0}</div></div>`;
+  showScreen('gameOverScreen');
+}
+
+// ---- LOG ----
+function addLog(msg) {
+  const log = document.getElementById('gameLog');
+  const e = document.createElement('div');
+  e.className = 'log-entry';
+  e.textContent = msg;
+  log.insertBefore(e, log.firstChild);
+  while (log.children.length > 20) log.removeChild(log.lastChild);
+}
+function clearLog() {
+  document.getElementById('gameLog').innerHTML = '';
+}
+
+// ---- INIT ----
+document.addEventListener('DOMContentLoaded', () => {
+  showScreen('introScreen');
+  document.addEventListener('keypress', e => {
+    if (e.key !== 'Enter') return;
+    const active = document.querySelector('.screen.active');
+    if (!active) return;
+    if (active.id === 'p1Screen') goP2orStart();
+    else if (active.id === 'p2Screen') startGame();
+  });
+});
+</script>
+</body>
+</html>
